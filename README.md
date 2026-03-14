@@ -1,101 +1,185 @@
-# About
+# Go API Template
 
-A Golang E-commerce Project
+A minimal **Golang API starter template** demonstrating clean project structure,
+database design patterns, dependency injection, and composable service architecture.
 
-## Generate Queries
+Designed to be simple, practical, and easy to extend.
+
+---
+
+## Technologies
+
+- [Go](https://go.dev/)
+- [PostgreSQL](https://www.postgresql.org/)
+- [Docker](https://www.docker.com/)
+- [sqlc](https://sqlc.dev/)
+- [goose](https://github.com/pressly/goose) — database migrations
+
+---
+
+## Generate Database Queries
+
+After updating SQL queries:
 
 ```bash
 sqlc generate
 ```
 
+---
+
 ## Project Structure
 
 ```bash
 ├── cmd
-│   ├── api.go
-│   └── main.go
+│   ├── api.go
+│   └── main.go
 ├── compose.yaml
 ├── go.mod
 ├── go.sum
 ├── internal
-│   ├── adapters
-│   │   └── postgresql
-│   │       ├── migrations
-│   │       │   ├── 00001_create_products.sql
-│   │       │   └── 00002_create_orders.sql
-│   │       └── sqlc
-│   │           ├── db.go
-│   │           ├── models.go
-│   │           ├── querier.go
-│   │           ├── queries.sql
-│   │           └── queries.sql.go
-│   ├── env
-│   │   └── env.go
-│   ├── json
-│   │   └── json.go
-│   ├── orders
-│   │   ├── handlers.go
-│   │   ├── service.go
-│   │   └── types.go
-│   └── products
-│       ├── handlers.go
-│       └── service.go
+│   ├── adapters
+│   │   └── postgresql
+│   │       ├── migrations
+│   │       │   ├── 00001_create_products.sql
+│   │       │   └── 00002_create_orders.sql
+│   │       └── sqlc
+│   │           ├── db.go
+│   │           ├── models.go
+│   │           ├── querier.go
+│   │           ├── queries.sql
+│   │           └── queries.sql.go
+│   ├── env
+│   │   └── env.go
+│   ├── json
+│   │   └── json.go
+│   ├── orders
+│   │   ├── handlers.go
+│   │   ├── service.go
+│   │   └── types.go
+│   └── products
+│       ├── handlers.go
+│       └── service.go
 ├── README.md
 ├── .env
 └── sqlc.yaml
 ```
 
+---
+
 ## Core Packages
 
-1. cmd - The main project entrypoint. Contains the API setup - middlewares,
-   routers, logger, db setup.
-2. internal/adapters - containers database setup, specifically for postgres.
-   Contains queries and models generated from sql with sqlc uses `sqlc.yaml`
-   to configure input and output folders.
-3. json, env - helper packages to handle json encode, decode operations
-   for api and env setup for the project
-4. products, orders - contains handlers.go as api routes handler,
-   service.go contains business logic and db calls.
+### `cmd`
+
+Application entry point.
+
+Responsible for:
+
+- API initialization
+- middleware setup
+- router configuration
+- logger setup
+- database initialization
+
+### `internal/adapters/postgresql`
+
+Database adapter for **PostgreSQL**.
+
+Contains:
+
+- migration files
+- SQL queries
+- generated Go models and query code from **sqlc**
+
+### `internal/env`
+
+Utility package for environment variable loading and configuration.
+
+### `internal/json`
+
+Helper utilities for JSON encoding and decoding in API handlers.
+
+### `internal/products` and `internal/orders`
+
+Feature modules.
+
+Each module contains:
+
+- `handlers.go` — HTTP handlers
+- `service.go` — business logic and database interactions
+- `types.go` — request/response types (when required)
+
+---
 
 ## Project Setup
 
-### Prerequisites Setup Installation
+### Prerequisites
 
-- Install golang, docker
+Install the following:
 
-Packages for db code generation and migrations
+- [Go](https://go.dev/doc/install)
+- [Docker](https://docs.docker.com/get-docker/)
+- [sqlc](https://docs.sqlc.dev/en/latest/overview/install.html)
+- [goose](https://github.com/pressly/goose)
+
+Example installation:
 
 ```bash
-# For installing sqlc which generates golang queries
 go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
-
-# For installing goose which handles migrations for your project
 go install github.com/pressly/goose/v3/cmd/goose@latest
 ```
 
-### Environment Setup
+Project tested with:
 
-Create an environment file - `.env` in project root
+```bash
+> go version
+go version go1.26.1 linux/amd64
+```
 
-Example Setup
+---
+
+## Environment Setup
+
+Create a `.env` file in the project root.
+
+Example:
 
 ```bash
 GOOSE_DBSTRING="postgres://postgres:postgres@127.0.0.1:15432/postgres"
 GOOSE_DRIVER=postgres
 GOOSE_MIGRATION_DIR=./internal/adapters/postgresql/migrations/
-
 ```
 
-### Workflow
+---
+
+## Development Workflow
+
+Start the development database:
 
 ```bash
-docker compose up -d # Starts the postgres server
-sqlc generate # For generating new db queries
-goose up # For running migrations
-go run ./cmd/*.go # For starting the API server
+docker compose up -d
 ```
 
-### Generating Migrations
+Generate database query code:
+
+```bash
+sqlc generate
+```
+
+Run database migrations:
+
+```bash
+goose up
+```
+
+Start the API server:
+
+```bash
+go run ./cmd/*.go
+```
+
+---
+
+## Creating New Migrations
 
 ```bash
 goose -s create -dir ./internal/adapters/postgresql/migrations/ \
